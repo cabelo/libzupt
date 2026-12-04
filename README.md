@@ -338,7 +338,7 @@ bound by a final HMAC. Removing complete final blocks is rejected.
 
 | Object | New version | Size |
 | --- | --- | --- |
-| SDK library | 1.0.15 | platform dependent |
+| SDK library | 1.0.16 | platform dependent |
 | `ZKEY` public key | 2 | 1,224 bytes |
 | `ZKEY` private key | 2 | 3,656 bytes |
 | Encryption header | discriminator `0x03` | 1,137 bytes |
