@@ -10,6 +10,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option(LIBZUPT_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 option(LIBZUPT_BUILD_FUZZERS "Build Clang libFuzzer harness" OFF)
+option(LIBZUPT_ENABLE_MLDSA "Enable ML-DSA signatures using OpenSSL >= 3.5" OFF)
+set(LIBZUPT_PC_REQUIRES_PRIVATE "")
+if(LIBZUPT_ENABLE_MLDSA)
+    find_package(OpenSSL 3.5 REQUIRED COMPONENTS Crypto)
+    set(LIBZUPT_PC_REQUIRES_PRIVATE "libcrypto >= 3.5")
+endif()
 if(LIBZUPT_SANITIZERS)
     if(MSVC)
         message(FATAL_ERROR "This sanitizer configuration requires GCC or Clang")
@@ -38,6 +44,7 @@ set(LIBZUPT_C_SOURCES
     ${LIBZUPT_SOURCE_DIR}/src/zupt_sha256.c
     ${LIBZUPT_SOURCE_DIR}/src/zupt_keccak.c
     ${LIBZUPT_SOURCE_DIR}/src/zupt_mlkem.c
+    ${LIBZUPT_SOURCE_DIR}/src/zupt_mldsa.c
     ${LIBZUPT_SOURCE_DIR}/src/zupt_x25519.c
     ${LIBZUPT_SOURCE_DIR}/src/zupt_crypto.c
     ${LIBZUPT_SOURCE_DIR}/src/zupt_xxh.c
@@ -118,6 +125,14 @@ set_target_properties(zupt_static PROPERTIES
     LINKER_LANGUAGE CXX
 )
 
+if(LIBZUPT_ENABLE_MLDSA)
+    foreach(target zupt_shared zupt_static)
+        target_compile_definitions(${target} PRIVATE ZUPT_MLDSA_OPENSSL)
+        # PUBLIC ensures installed static consumers receive libcrypto too.
+        target_link_libraries(${target} PUBLIC OpenSSL::Crypto)
+    endforeach()
+endif()
+
 # ========================
 # INSTALL
 # ========================
@@ -138,6 +153,7 @@ install(EXPORT libzuptTargets
 install(FILES
     ${LIBZUPT_INCLUDE_DIR}/zupt.hpp
     ${LIBZUPT_INCLUDE_DIR}/zupt_cxx.h
+    ${LIBZUPT_INCLUDE_DIR}/zupt_mldsa.h
     ${LIBZUPT_INCLUDE_DIR}/libzupt_version.h
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )

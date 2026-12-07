@@ -91,6 +91,7 @@
 #define ZUPT_HPP
 
 #include "zupt_cxx.h"
+#include "zupt_mldsa.h"
 #include <cstdint>
 #include <cstddef>
 #include <string>
@@ -220,6 +221,8 @@ enum class ErrorCode : int {
     //! @brief Authentication failure: the MAC/GCM of the envelope did not validate (tampered data, wrong key, or inconsistent header).
     //! @endcond
     ERR_AUTH_FAIL = -11,
+    /// ML-DSA backend operation failed.
+    ERR_CRYPTO = -12,
 };
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -852,6 +855,41 @@ private:
      * @endcond */
     size_t size_;
 };
+
+/** ML-DSA parameter sets. ML-DSA-65 is the default (NIST category 3). */
+enum class SignatureAlgorithm : int {
+    ML_DSA_44 = ZUPT_MLDSA_44,
+    ML_DSA_65 = ZUPT_MLDSA_65,
+    ML_DSA_87 = ZUPT_MLDSA_87
+};
+
+/** Separate signing keys; secret storage is move-only and wiped on destruction. */
+struct SignatureKeyPair {
+    std::vector<uint8_t> public_key;
+    SecureBuffer secret_key;
+};
+
+/** Detached Pure ML-DSA signatures; see docs/MLDSA.md for the wire format.
+ *  These keys are independent of ML-KEM/X25519 recipient keys.
+ */
+class ZUPT_API SignatureGenerator {
+public:
+    explicit SignatureGenerator(SignatureAlgorithm algorithm = SignatureAlgorithm::ML_DSA_65);
+    bool isSupported() const noexcept;
+    SignatureAlgorithm algorithm() const noexcept { return algorithm_; }
+    SignatureKeyPair generateKeyPair() const;
+    std::vector<uint8_t> sign(const SecureBuffer& secret_key,
+                              const std::vector<uint8_t>& message,
+                              const std::vector<uint8_t>& context = {}) const;
+    /** Return false for an invalid signature; throw ZuptError on API/backend errors. */
+    bool verify(const std::vector<uint8_t>& public_key,
+                const std::vector<uint8_t>& message,
+                const std::vector<uint8_t>& signature,
+                const std::vector<uint8_t>& context = {}) const;
+private:
+    SignatureAlgorithm algorithm_;
+};
+
 
 /* ═══════════════════════════════════════════════════════════════════
  * KEY GENERATOR - Generates hybrid post-quantum key pairs

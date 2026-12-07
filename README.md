@@ -351,6 +351,13 @@ see [migration](docs/MIGRATION.md).
 
 ## Build and verify
 
+Optional **ML-DSA-44/65/87 digital signatures** are available through the C ABI
+and C++ `zupt::SignatureGenerator` (default ML-DSA-65). Enable them with
+`-DLIBZUPT_ENABLE_MLDSA=ON` and OpenSSL 3.5+ development files. This adds
+separate signing keys and detached Pure ML-DSA signatures while preserving
+existing encryption formats. The option defaults to OFF. See
+[ML-DSA usage and encodings](docs/MLDSA.md) / [Português](docs/pt-BR/MLDSA.md).
+
 Use CMake 3.15+, C11/C++17 compilers and Python 3 for tests. GCC 9+,
 Clang and current MSVC are the intended CI toolchains. Python bindings are
 optional and require CMake 3.18+, Python development headers and pybind11; the native library downloads no dependencies.

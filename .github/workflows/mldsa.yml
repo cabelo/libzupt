@@ -1,0 +1,61 @@
+name: ML-DSA signatures
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  openssl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with: {persist-credentials: false}
+      # OpenSSL 3.5.9; pin the tag's commit, not the runner's OpenSSL version.
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          repository: openssl/openssl
+          ref: 45e844fa2a14ec92d146bd8f5778ac130b6625fb
+          path: _openssl
+          persist-credentials: false
+      - name: Build OpenSSL
+        working-directory: _openssl
+        run: |
+          ./Configure no-shared no-tests -fPIC --prefix="$RUNNER_TEMP/openssl"
+          make -j2
+          make install_sw
+      - name: Configure and build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DLIBZUPT_ENABLE_MLDSA=ON -DOPENSSL_ROOT_DIR="$RUNNER_TEMP/openssl" -DOPENSSL_USE_STATIC_LIBS=TRUE
+          cmake --build build --parallel 2
+      - name: Run complete suite
+        run: ctest --test-dir build --output-on-failure --no-tests=error --output-junit tests.xml
+      - name: Compare independent implementation
+        run: |
+          python3 -m pip install pqcrypto==1.0.0
+          python3 scripts/check-mldsa-interop.py --library build/libzupt.so --iterations 25
+      - name: Test installed shared and static consumers after relocation
+        run: |
+          cmake --install build --prefix "$RUNNER_TEMP/libzupt-install"
+          mv "$RUNNER_TEMP/libzupt-install" "$RUNNER_TEMP/libzupt-relocated"
+          cmake -S tests/package -B consumer -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/libzupt-relocated" -DOPENSSL_ROOT_DIR="$RUNNER_TEMP/openssl" -DOPENSSL_USE_STATIC_LIBS=TRUE
+          cmake --build consumer --parallel 2
+          ctest --test-dir consumer --output-on-failure --no-tests=error
+      - name: Address and undefined behavior sanitizers
+        run: |
+          cmake -S . -B asan -DCMAKE_BUILD_TYPE=Debug -DLIBZUPT_ENABLE_MLDSA=ON -DOPENSSL_ROOT_DIR="$RUNNER_TEMP/openssl" -DOPENSSL_USE_STATIC_LIBS=TRUE -DLIBZUPT_SANITIZERS=ON -DLIBZUPT_BUILD_EXAMPLES=OFF
+          cmake --build asan --parallel 2
+          ctest --test-dir asan --output-on-failure --no-tests=error -LE python
+        env:
+          ASAN_OPTIONS: detect_leaks=1
+          UBSAN_OPTIONS: halt_on_error=1
+      - name: Preserve results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mldsa-tests-linux
+          path: build/tests.xml
+          if-no-files-found: warn
