@@ -3,6 +3,16 @@
 [Build](INSTALL.md) · [Wire format](docs/FORMAT.md) ·
 [Migration](docs/MIGRATION.md) · [Security](SECURITY.md)
 
+## ML-DSA signatures (optional)
+
+Build with `LIBZUPT_ENABLE_MLDSA=ON` and OpenSSL 3.5+ to enable ML-DSA-44/65/87.
+`zupt::SignatureGenerator` defaults to ML-DSA-65 and provides
+`generateKeyPair()`, `sign()` and `verify()`. Its signing secrets use move-only
+`SecureBuffer` storage. The corresponding C ABI is declared in
+`<zupt_mldsa.h>` as `zupt_mldsa_keypair/sign/verify` with size/capacity checks.
+These are separate signing keys and detached signatures. See
+[ML-DSA encodings, return codes and examples](docs/MLDSA.md).
+
 ## C++ interface
 
 Include `<zupt.hpp>` and link `libzupt::zupt_shared` or

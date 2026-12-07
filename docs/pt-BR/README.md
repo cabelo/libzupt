@@ -4,6 +4,11 @@ A libzupt oferece criptografia híbrida para arquivos e dados em memória, com
 núcleo C11/C++17 e exemplos/bindings para Python, Go, Rust, Java, Node.js,
 .NET e PHP. A versão 2.0.0 muda o formato e exige novas chaves.
 
+O módulo opcional de [assinaturas ML-DSA-44/65/87](MLDSA.md) oferece APIs C e
+C++, com ML-DSA-65 como padrão da interface C++. Habilite com
+`-DLIBZUPT_ENABLE_MLDSA=ON` e OpenSSL 3.5+; as chaves de assinatura são
+independentes das chaves híbridas de cifragem.
+
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DLIBZUPT_BUILD_PYTHON=OFF
 cmake --build build --config Release --parallel 2

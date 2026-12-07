@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/usnistgov/ACVP-Server",
+  "commit": "c719d09ba78c58c8a2083f0967c23fafb2e088bc",
+  "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/ML-DSA-sigVer-FIPS204/internalProjection.json",
+  "upstream_sha256": "4854f7925098fab1a5d934ad9d18c7173588257fded326749977630d5fe9173a",
+  "fixture_sha256": "0a8c58328aac461a5dfa9a008b31422679d15c04b7ec74651c9ceb0c30811864",
+  "cases": 45,
+  "selection": "All external Pure ML-DSA sigVer cases (44/65/87); preHash, internal and externalMu interfaces excluded. Fields copied unchanged; algorithm derived from parameterSet; private test keys omitted."
+}

@@ -8,4 +8,5 @@ Description: Hybrid post-quantum encryption library (ML-KEM-768 + X25519)
 Version: @PROJECT_VERSION@
 Libs: -L${libdir} -lzupt
 Libs.private: -lm
+Requires.private: @LIBZUPT_PC_REQUIRES_PRIVATE@
 Cflags: -I${includedir}

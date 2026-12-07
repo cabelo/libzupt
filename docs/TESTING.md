@@ -18,6 +18,11 @@ ctest --test-dir build -C Release --output-on-failure --output-junit tests.xml
 | Legacy recovery | Public v1 fixture, trusted digest required, normal downgrade rejected | Does not establish a missing legacy digest |
 | Installed package | Shared/static consumer after relocation | Per tested platform/toolchain |
 | Cross implementation | Both KEM directions and modified-ciphertext rejection against pqcrypto | Primitive, not whole application-format interoperability |
+| Optional ML-DSA | 45 pinned NIST Pure sigVer cases; C/C++ boundary/rejection checks for 44/65/87 | Requires `LIBZUPT_ENABLE_MLDSA=ON`; no certification |
+
+For ML-DSA signatures enable `-DLIBZUPT_ENABLE_MLDSA=ON` with OpenSSL 3.5+.
+See [ML-DSA validation](MLDSA.md#validation) for fixtures, the independent
+comparison command and the precise scope of these checks.
 
 ```sh
 python3 -m pip install pqcrypto==1.0.0

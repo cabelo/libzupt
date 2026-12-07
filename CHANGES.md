@@ -1,5 +1,18 @@
 # Histórico de Alterações do libzupt
 
+## Unreleased — ML-DSA signatures
+
+- Add optional OpenSSL 3.5+ Pure ML-DSA-44/65/87 key generation, detached signing
+  and verification through `zupt_mldsa.h` and `zupt::SignatureGenerator`.
+- Default C++ signing to ML-DSA-65 and use move-only, wiped secret-key storage.
+- Preserve existing encryption/key formats and dependency-free default builds;
+  disabled-backend API calls return an explicit unsupported error.
+- Install the C header and propagate libcrypto through CMake/pkg-config.
+- Add C/C++ negative and boundary checks, 45 pinned NIST ACVP sigVer fixtures,
+  cross-implementation tooling, an example and English/Portuguese documentation.
+- Add a dedicated CI workflow pinned to OpenSSL 3.5.9, including installed
+  shared/static consumers and sanitizer checks.
+
 ## v2.0.0 (release candidate)
 
 - Align ML-KEM-768 matrix orientation, success-secret derivation, implicit
